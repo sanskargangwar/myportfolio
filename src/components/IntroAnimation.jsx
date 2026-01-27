@@ -6,7 +6,7 @@ gsap.registerPlugin(MorphSVGPlugin);
 
 export default function IntroAnimation({ onFinish }) {
   const greetings = [
-    "Hello", "नमस्ते", "Hola", "Bonjour",
+   "Radhe Radhe", "Hello", "नमस्ते", "Hola", "Bonjour",
     "Ciao", "Olá", "Здравствуйте",
     "Merhaba", "Γειά", "Hej", "Hallo", "Salam"
   ];

@@ -17,32 +17,25 @@ const MDiv = motion.div; // Animated <div> tag
 // Array containing all testimonial data (name, role, review, image)
 const testimonials = [
   {
-    name: "Yash Sahu",
-    role: "Software Engineer at HCL Technologies",
+    name: "Vijay Adhikari",
+    role: "Associate software Engineer at Great Developers",
     review:
-      "Gaurav is a visionary developer. His attention to detail and creativity blew us away. Our project was a massive success because of him.",
+      "Sanskar is a visionary developer. His attention to detail and creativity blew us away. Our project was a massive success because of him.",
     image: m1, // Points to imported image
   },
   {
-    name: "Heather Forster",
-    role: "UI/UX Designer at PixelWorks",
+    name: "Vashvi Pandey",
+    role: "Python developer At Google",
     review:
       "Working with Gaurav was an absolute pleasure. He brings design and code together like magic. Highly recommend him!",
     image: w1,
   },
   {
-    name: "Amy Jacobsan",
-    role: "Tech Manager at CodeEmpire",
+    name: "Aditya Yadav",
+    role: "Tech Manager at Cognizant",
     review:
       "From concept to execution, Gaurav handled everything flawlessly. His work ethic and innovation are unmatched.",
     image: m2,
-  },
-  {
-    name: "Carry Smith",
-    role: "CTO at Innovate Labs",
-    review:
-      "Gaurav transformed our outdated platform into something modern and powerful. His skills are world-class.",
-    image: w2,
   },
 ];
 

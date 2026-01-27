@@ -1,5 +1,5 @@
 import {FaJava , FaReact} from 'react-icons/fa';
-import {SiNextdotjs, SiTypescript, SiTailwindcss, SiFastapi, SiPython, SiDocker, SiMongodb, SiAngular} from 'react-icons/si';
+import {SiNextdotjs, SiTailwindcss, SiFastapi, SiMongodb, SiOracle} from 'react-icons/si';
 import {DiNodejsSmall} from 'react-icons/di';
 import { motion, useMotionValue } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
@@ -11,14 +11,11 @@ const skills = [
     { icon: <FaJava />, name: "Java" },
     { icon: <FaReact />, name: "React" },
     { icon: <SiNextdotjs />, name: "Next.js" },
-    { icon: <SiTypescript />, name: "TypeScript" },
     { icon: <SiTailwindcss />, name: "Tailwind CSS" },
     { icon: <SiFastapi />, name: "FastAPI" },
-    { icon: <SiPython />, name: "Python" },
-    { icon: <SiDocker />, name: "Docker" },
+    { icon: <SiOracle />, name: "PL/SQl" },
     { icon: <DiNodejsSmall />, name: "Node.js" },
     { icon: <SiMongodb />, name: "MongoDB" },
-    { icon: <SiAngular />, name: "Angular" },
   ];
 const repeated = [...skills , ...skills]
 

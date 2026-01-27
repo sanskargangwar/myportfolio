@@ -6,28 +6,20 @@ import { motion, useScroll, useTransform } from "framer-motion";
 // Array of experience objects containing job details
 const experiences = [
   {
-    role: "Web Developer",
-    company: "Brain Mentors",
-    duration: "2022",
+    role: "Full Stack Intern",
+    company: "TechVision Technologies",
+    duration: "July'25-Sep'25",
     description:
       "Worked with team to build high-performance apps, integrated AI features, and improved engagement by 10%.",
   },
   
   {
-    role: "Web Developer Intern",
-    company: "Mobisoft Technologies",
-    duration: "2022 - 2023",
+    role: "Frontend Intern",
+    company: "Cognifies Technologies",
+    duration: "June'25 - July'25",
     description:
-      "In this internship , I gained valuable hands on experience and exposure to various aspects of web development.",
+      "In this internship , I gained valuable hands on experience and exposure to various aspects on frontend.",
   },
-{
-    role: "Graduate Engineer",
-    company: "HCL Technologies",
-    duration: "2024 - 2025",
-    description:
-      "Built the frontend of a GenAI-powered PV Intake Application using Next.js and TypeScript for a U.S life sciences client, enabling automated patient report processing across global regions.",
-  },
-
 
 ];
 
