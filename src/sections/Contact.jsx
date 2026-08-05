@@ -4,27 +4,30 @@ import { useState } from "react";
 // Importing motion component from Framer Motion for animations
 import { motion } from "framer-motion";
 
-// Importing EmailJS SDK
-import emailjs from "@emailjs/browser";
-
 // Importing Particles Background (same as Home component)
 import ParticlesBackground from "../components/ParticlesBackground.jsx";
 
 // Importing the contact image asset
 import Astra from "../assets/Astra.png";
 
-// Reading EmailJS credentials from environment variables (Vite)
-const SERVICE_ID = import.meta.env.VITE_SERVICE_ID;
-const TEMPLATE_ID = import.meta.env.VITE_TEMPLATE_ID;
-const PUBLIC_KEY = import.meta.env.VITE_PUBLIC_KEY;
+// ---- Zoho Web-to-Lead constants (copied exactly from your Zoho webform, do not modify) ----
+const ZOHO_FORM_ACTION = "https://crm.zoho.in/crm/WebToLeadForm";
+const RETURN_URL = "https://myportfolio-nd15.onrender.com/#contact";
+const XN_QS_JSDP =
+  "7f651a12ae07d65632735d7870ec6408d3c47f987348f707126a7f63ca724bba";
+const XM_IWT_LD =
+  "17686ec4ed973ae4f454570233276b5fa8650d287d90b364d03663a28e1373543c7689d319532c76c9856c1aa6bdf617";
+const ACTION_TYPE = "TGVhZHM=";
+const IFRAME_NAME = "zoho_hidden_iframe";
 
 export default function Contact() {
+  // Fields renamed to match Zoho's exact field names
   const [formData, setFormData] = useState({
-    name: "",
+    firstName: "",
+    lastName: "",
+    company: "",
+    phone: "",
     email: "",
-    service: "",
-    budget: "",
-    idea: "",
   });
 
   const [errors, setErrors] = useState({});
@@ -33,62 +36,64 @@ export default function Contact() {
   const handleChange = (e) => {
     const { name, value } = e.target;
 
-    if (name === "budget" && value && !/^\d+$/.test(value)) return;
+    if (name === "phone" && value && !/^[0-9+\-\s()]*$/.test(value)) return;
 
     setFormData((p) => ({ ...p, [name]: value }));
 
     if (errors[name]) setErrors((p) => ({ ...p, [name]: "" }));
   };
 
+  // Mirrors Zoho's own checkMandatory script: Last Name + Company are required
   const validateForm = () => {
-    const required = ["name", "email", "service", "idea"];
     const newErrors = {};
 
-    required.forEach(
-      (f) => !formData[f].trim() && (newErrors[f] = "Fill this field")
-    );
+    if (!formData.lastName.trim()) newErrors.lastName = "Fill this field";
+    if (!formData.company.trim()) newErrors.company = "Fill this field";
 
-    if (formData.service !== "other" && !formData.budget.trim())
-      newErrors.budget = "Fill this field";
+    if (formData.email.trim()) {
+      const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim());
+      if (!emailOk) newErrors.email = "Enter a valid email";
+    }
+
+    if (formData.phone.trim()) {
+      const phoneOk = /^[0-9+\-\s()]{7,20}$/.test(formData.phone.trim());
+      if (!phoneOk) newErrors.phone = "Enter a valid phone";
+    }
 
     setErrors(newErrors);
     return !Object.keys(newErrors).length;
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = (e) => {
+    if (!validateForm()) {
+      e.preventDefault();
+      return;
+    }
 
-    if (!validateForm()) return;
-
+    // Let the native form POST happen (targeted at the hidden iframe below),
+    // so the page never navigates away. We just optimistically show a
+    // success state, since Zoho's response can't be read cross-origin.
     setStatus("sending");
 
-    try {
-      await emailjs.send(
-        SERVICE_ID,
-        TEMPLATE_ID,
-        {
-          ...formData,
-          from_name: formData.name,
-          reply_to: formData.email,
-        },
-        PUBLIC_KEY
-      );
-
+    setTimeout(() => {
       setStatus("success");
-      setFormData({name: "",email: "",service: "",budget: "",idea: ""});
-    } catch (err) {
-      console.error("EmailJS Error:", err);
-      setStatus("error");
-    }
+      setFormData({
+        firstName: "",
+        lastName: "",
+        company: "",
+        phone: "",
+        email: "",
+      });
+    }, 1500);
   };
 
   return (
     <section
-      id="contact" className="w-full min-h-screen relative bg-black overflow-hidden text-white py-20 px-6 md:px-20 flex flex-col md:flex-row items-center gap-10">
+      id="contact"
+      className="w-full min-h-screen relative bg-black overflow-hidden text-white py-20 px-6 md:px-20 flex flex-col md:flex-row items-center gap-10"
+    >
       {/* Particles Background */}
       <ParticlesBackground />
-
-  
 
       {/* Contact Section Content */}
       <div className="relative z-10 w-full flex flex-col md:flex-row items-center gap-10">
@@ -115,125 +120,138 @@ export default function Contact() {
           transition={{ duration: 0.6 }}
           className="w-full md:w-1/2 bg-white/5 p-8 rounded-2xl shadow-lg border border-white/10"
         >
-          <h2 className="text-3xl font-bold mb-6">Let’s Work Together</h2>
+          <h2 className="text-3xl font-bold mb-6">Let's Work Together</h2>
 
-          <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
-            {/* Name field */}
+          <form
+            className="flex flex-col gap-5"
+            onSubmit={handleSubmit}
+            action={ZOHO_FORM_ACTION}
+            method="POST"
+            acceptCharset="UTF-8"
+            target={IFRAME_NAME}
+          >
+            {/* ---- Zoho hidden/system fields — do not remove or rename ---- */}
+            <input type="hidden" name="xnQsjsdp" value={XN_QS_JSDP} />
+            <input type="hidden" name="zc_gad" id="zc_gad" value="" />
+            <input type="hidden" name="xmIwtLD" value={XM_IWT_LD} />
+            <input type="hidden" name="actionType" value={ACTION_TYPE} />
+            <input type="hidden" name="returnURL" value={RETURN_URL} />
+            <input
+              type="text"
+              style={{ display: "none" }}
+              name="aG9uZXlwb3Q"
+              value=""
+              readOnly
+              tabIndex={-1}
+              aria-hidden="true"
+            />
+
+            {/* First Name field (optional in Zoho) */}
+            <div className="flex flex-col">
+              <label className="mb-1">First Name</label>
+              <input
+                type="text"
+                name="First Name"
+                placeholder="Your First Name"
+                value={formData.firstName}
+                onChange={(e) =>
+                  handleChange({
+                    target: { name: "firstName", value: e.target.value },
+                  })
+                }
+                className="p-3 rounded-md bg-white/10 border border-gray-500 text-white focus:outline-none focus:border-blue-500"
+              />
+            </div>
+
+            {/* Last Name field (required by Zoho) */}
             <div className="flex flex-col">
               <label className="mb-1">
-                Name <span className="text-red-500">*</span>
+                Last Name <span className="text-red-500">*</span>
               </label>
               <input
                 type="text"
-                name="name"
-                placeholder="Your Name"
-                value={formData.name}
-                onChange={handleChange}
+                name="Last Name"
+                placeholder="Your Last Name"
+                value={formData.lastName}
+                onChange={(e) =>
+                  handleChange({
+                    target: { name: "lastName", value: e.target.value },
+                  })
+                }
                 className={`p-3 rounded-md bg-white/10 border ${
-                  errors.name ? "border-red-500" : "border-gray-500"
+                  errors.lastName ? "border-red-500" : "border-gray-500"
                 } text-white focus:outline-none focus:border-blue-500`}
               />
-              {errors.name && (
-                <p className="text-red-500 text-xs">{errors.name}</p>
+              {errors.lastName && (
+                <p className="text-red-500 text-xs">{errors.lastName}</p>
               )}
             </div>
 
-            {/* Email field */}
+            {/* Company field (required by Zoho) */}
             <div className="flex flex-col">
               <label className="mb-1">
-                Email <span className="text-red-500">*</span>
+                Company <span className="text-red-500">*</span>
               </label>
               <input
-                type="email"
-                name="email"
+                type="text"
+                name="Company"
+                placeholder="Your Company / Organization"
+                value={formData.company}
+                onChange={(e) =>
+                  handleChange({
+                    target: { name: "company", value: e.target.value },
+                  })
+                }
+                className={`p-3 rounded-md bg-white/10 border ${
+                  errors.company ? "border-red-500" : "border-gray-500"
+                } text-white focus:outline-none focus:border-blue-500`}
+              />
+              {errors.company && (
+                <p className="text-red-500 text-xs">{errors.company}</p>
+              )}
+            </div>
+
+            {/* Phone field (optional in Zoho) */}
+            <div className="flex flex-col">
+              <label className="mb-1">Phone</label>
+              <input
+                type="text"
+                name="Phone"
+                placeholder="Your Phone Number"
+                value={formData.phone}
+                onChange={(e) =>
+                  handleChange({
+                    target: { name: "phone", value: e.target.value },
+                  })
+                }
+                className={`p-3 rounded-md bg-white/10 border ${
+                  errors.phone ? "border-red-500" : "border-gray-500"
+                } text-white focus:outline-none focus:border-blue-500`}
+              />
+              {errors.phone && (
+                <p className="text-red-500 text-xs">{errors.phone}</p>
+              )}
+            </div>
+
+            {/* Email field (optional in Zoho, but validated if filled) */}
+            <div className="flex flex-col">
+              <label className="mb-1">Email</label>
+              <input
+                type="text"
+                name="Email"
                 placeholder="Your Email"
                 value={formData.email}
-                onChange={handleChange}
+                onChange={(e) =>
+                  handleChange({
+                    target: { name: "email", value: e.target.value },
+                  })
+                }
                 className={`p-3 rounded-md bg-white/10 border ${
                   errors.email ? "border-red-500" : "border-gray-500"
                 } text-white focus:outline-none focus:border-blue-500`}
               />
               {errors.email && (
                 <p className="text-red-500 text-xs">{errors.email}</p>
-              )}
-            </div>
-
-            {/* Service dropdown */}
-            <div className="flex flex-col">
-              <label className="mb-1">
-                Service Needed <span className="text-red-500">*</span>
-              </label>
-
-              <select
-                name="service"
-                value={formData.service}
-                onChange={handleChange}
-                className={`p-3 rounded-md bg-white/10 border ${
-                  errors.service ? "border-red-500" : "border-gray-500"
-                } focus:outline-none focus:border-blue-500`}
-              >
-                <option value="" disabled>
-                  Something in mind?
-                </option>
-                <option value="Web Development" className="text-black">
-                  Web Development
-                </option>
-                <option value="Mobile Application" className="text-black">
-                  Mobile Application
-                </option>
-                <option value="Others" className="text-black">
-                  Others
-                </option>
-              </select>
-
-              {errors.service && (
-                <p className="text-red-500 text-xs">{errors.service}</p>
-              )}
-            </div>
-
-            {/* Budget field */}
-            {formData.service && formData.service !== "other" && (
-              <div className="flex flex-col">
-                <label className="mb-1">
-                  Budget <span className="text-red-500">*</span>
-                </label>
-
-                <input
-                  type="text"
-                  name="budget"
-                  placeholder="Your Budget"
-                  value={formData.budget}
-                  onChange={handleChange}
-                  className={`p-3 rounded-md bg-white/10 border ${
-                    errors.budget ? "border-red-500" : "border-gray-500"
-                  } text-white focus:outline-none focus:border-blue-500`}
-                />
-
-                {errors.budget && (
-                  <p className="text-red-500 text-xs">{errors.budget}</p>
-                )}
-              </div>
-            )}
-
-            {/* Idea textarea */}
-            <div className="flex flex-col">
-              <label className="mb-1">
-                Idea <span className="text-red-500">*</span>
-              </label>
-
-              <textarea
-                name="idea"
-                rows={5}
-                placeholder="Enter your idea"
-                value={formData.idea}
-                onChange={handleChange}
-                className={`p-3 rounded-md bg-white/10 border ${
-                  errors.idea ? "border-red-500" : "border-gray-500"
-                } text-white focus:outline-none focus:border-blue-500`}
-              />
-
-              {errors.idea && (
-                <p className="text-red-500 text-xs">{errors.idea}</p>
               )}
             </div>
 
@@ -276,6 +294,13 @@ export default function Contact() {
               {status === "sending" ? "Sending..." : "Send Message"}
             </motion.button>
           </form>
+
+          {/* Hidden iframe target so the Zoho POST doesn't navigate the page away */}
+          <iframe
+            name={IFRAME_NAME}
+            title="zoho-submit-target"
+            style={{ display: "none" }}
+          />
         </motion.div>
       </div>
     </section>
