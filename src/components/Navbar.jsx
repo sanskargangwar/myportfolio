@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import OverlayMenu from "./OverlayMenu";
 import { FiMenu } from "react-icons/fi";
-import Logo from "../assets/Logo.png"; // Adjust path
+import Logo from "../assets/logo.webp";
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -69,24 +69,29 @@ export default function Navbar() {
   return (
     <>
       <nav
+        aria-label="Primary"
+        // Keep the bar on screen while a keyboard user is tabbing through it.
+        onFocusCapture={() => setVisible(true)}
         className={`fixed top-0 left-0 w-full flex items-center justify-between px-6 py-4 z-50 transition-transform duration-300 ${
           visible ? "translate-y-0" : "-translate-y-full"
         }`}
       >
         {/* Logo */}
-        <div className="flex items-center space-x-2">
-          <img src={Logo} alt="Logo" className="w-8 h-8" />
-          <div className="text-2xl font-bold text-white hidden sm:block">
+        <a href="#home" className="flex items-center space-x-2" aria-label="Sanskar Gangwar — back to top">
+          <img src={Logo} alt="" width={32} height={32} className="w-8 h-8" />
+          <span className="text-2xl font-bold text-white hidden sm:block">
             Sanskar
-          </div>
-        </div>
+          </span>
+        </a>
 
         {/* Menu Button */}
         <div className="block lg:absolute lg:left-1/2 lg:transform lg:-translate-x-1/2">
           <button
             onClick={() => setMenuOpen(true)}
-            className="text-white text-3xl focus:outline-none"
+            className="text-white text-3xl rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1CD8D2]"
             aria-label="Open menu"
+            aria-haspopup="dialog"
+            aria-expanded={menuOpen}
           >
             <FiMenu />
           </button>

@@ -1,46 +1,48 @@
-// Importing React hooks
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
+import useMediaQuery from "../hooks/useMediaQuery";
 
+// Soft glow that follows the mouse. Only rendered for fine pointers (mouse/trackpad),
+// and positioned via a ref + requestAnimationFrame so mouse moves never re-render React.
 export default function CustomCursor() {
-  // Store mouse position (x, y) in local state
-  // By default, it starts at { x: 0, y: 0 }
-  const [position, setPosition] = useState({ x: 0, y: 0 });
+  const enabled = useMediaQuery("(hover: hover) and (pointer: fine)");
+  const ref = useRef(null);
 
-  // useEffect runs once when component mounts
   useEffect(() => {
-    // Function to update cursor position whenever mouse moves
-    const moveHandler = (e) => {
-      setPosition({ x: e.clientX, y: e.clientY });
+    if (!enabled) return;
+    let frame = 0;
+    let x = -200;
+    let y = -200;
+
+    const apply = () => {
+      frame = 0;
+      if (ref.current) ref.current.style.transform = `translate3d(${x - 80}px, ${y - 80}px, 0)`;
+    };
+    const onMove = (e) => {
+      x = e.clientX;
+      y = e.clientY;
+      if (!frame) frame = requestAnimationFrame(apply);
     };
 
-    // Add event listener for mouse movement
-    window.addEventListener("mousemove", moveHandler);
+    window.addEventListener("mousemove", onMove, { passive: true });
+    return () => {
+      window.removeEventListener("mousemove", onMove);
+      cancelAnimationFrame(frame);
+    };
+  }, [enabled]);
 
-    // Cleanup → remove event listener when component unmounts
-    return () => window.removeEventListener("mousemove", moveHandler);
-  }, []);
+  if (!enabled) return null;
 
   return (
     <div
-      // pointer-events-none → ensures this custom cursor does NOT block clicks
-      // fixed + top-0 + left-0 → always pinned to top-left
-      // z-[9999] → ensures it stays above everything
-      className="pointer-events-none fixed top-0 left-0 z-[9999]"
+      ref={ref}
+      aria-hidden="true"
+      className="pointer-events-none fixed top-0 left-0 z-[9999] h-40 w-40 rounded-full"
       style={{
-        // Move the div to match current mouse position
-        // -40px centers the cursor since the circle size = 80px (20rem/2)
-        transform: `translate(${position.x - 40}px, ${position.y - 40}px)`,
-
-        // Adds smooth movement animation for cursor trail
-        transition: "transform 0.05s linear",
+        transform: "translate3d(-200px, -200px, 0)",
+        willChange: "transform",
+        background:
+          "radial-gradient(circle, rgba(236,72,153,0.35) 0%, rgba(59,130,246,0.22) 40%, transparent 70%)",
       }}
-    >
-      {/* The glowing circle */}
-      <div
-        className="w-20 h-20 rounded-full 
-                   bg-gradient-to-r from-pink-500 to-blue-500 
-                   blur-3xl opacity-80"
-      />
-    </div>
+    />
   );
 }
