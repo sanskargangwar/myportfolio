@@ -5,7 +5,6 @@ import React from "react";
 import m1 from "../assets/m1.png"; // Male testimonial image 1
 import m2 from "../assets/m2.png"; // Male testimonial image 2
 import w1 from "../assets/w1.png"; // Female testimonial image 1
-import w2 from "../assets/w2.png"; // Female testimonial image 2
 
 // Importing Framer Motion for smooth animations
 import { motion } from "framer-motion";

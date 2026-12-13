@@ -1,109 +1,48 @@
-# 🌐 Personal Portfolio Website
+# Sanskar Gangwar — Portfolio
 
-A modern, fully responsive personal portfolio website built with **React.js**, **Tailwind CSS**, and **Framer Motion** to showcase my skills, projects, and experience. The portfolio features smooth animations, interactive UI, and a contact form that allows visitors to connect with me directly via email.
+Personal portfolio of **Sanskar Gangwar**, Full Stack Developer (React · Node.js · Python · PostgreSQL).
 
----
-Live : https://myportfolio-nd15.onrender.com/
-## ✨ Features
+**Live:** https://myportfolio-nd15.onrender.com/
 
-* 🎨 Modern & Responsive Design
-* ⚡ Smooth Animations using Framer Motion
-* 👨‍💻 About Me Section
-* 🛠️ Skills Showcase
-* 💼 Projects Portfolio
-* 📄 Resume Download
-* 📧 Contact Form with Email Integration
-* 🌙 Clean and Interactive UI
-* 📱 Mobile-Friendly Layout
+## Sections
 
----
+Home · About · Skills · Projects · Experience · Education & Certifications · Contact
 
-# 🛠️ Tech Stack
+- **Projects** — FAB – Finance Automation Builder and Recon – GST Reconciliation Platform (both Savitron AI), Interview Pilot, Resume Builder, BUY SOME (AI e-commerce), JobX (job portal) and CodeBot, each with a description, tech stack and GitHub / live-demo links.
+- **Experience** — Savitron AI Pvt. Ltd. (FAB and Recon) and Tech Vision Technologies.
+- **Education & Certifications** — B.Tech CSE, plus the Savitron internship certificate and the GeeksforGeeks Full Stack bootcamp certificate (PDFs in `public/certificates/`).
+- **Contact** — message form delivered through EmailJS, with a `mailto:` fallback.
 
-### Frontend
+## Tech stack
 
-* React.js
-* Tailwind CSS
-* JavaScript (ES6+)
-* Framer Motion
-* React Icons
+React 19 · Vite 7 · Tailwind CSS v4 · Framer Motion · GSAP (intro) · EmailJS
 
-### Email Service
+## Getting started
 
-* EmailJS
----
+```bash
+npm install
+npm run dev       # dev server
+npm run build     # production build -> dist/
+npm run preview   # serve the production build
+npm run lint
+```
 
-# 📧 Contact Form
+## Contact form setup (EmailJS)
 
-The portfolio includes a contact section where visitors can send messages directly through email.
+1. Create an EmailJS email service and template at https://dashboard.emailjs.com.
+2. Use these variables in the template: `{{from_name}}`, `{{reply_to}}` (set as Reply-To), `{{message}}`, `{{to_name}}`.
+3. Copy `.env.example` to `.env` and fill in `VITE_EMAILJS_SERVICE_ID`, `VITE_EMAILJS_TEMPLATE_ID` and `VITE_EMAILJS_PUBLIC_KEY`.
+4. Set the same three variables in your hosting provider (e.g. Render) — Vite inlines them at build time, so rebuild after changing them.
 
-### Features
+Without these variables the form still works: it opens the visitor's email app with the message pre-filled.
 
-* Name
-* Email Address
-* Subject
-* Message
-* Email Validation
-* Instant Email Delivery
+## Updating content
 
----
+- Resume-driven content (skills, experience, projects, education, certifications): [`src/data/content.js`](src/data/content.js)
+- Name, email, socials, nav items, resume path: [`src/data/siteConfig.js`](src/data/siteConfig.js)
+- Page title / meta / Open Graph / JSON-LD: [`index.html`](index.html)
+- Resume PDF: replace `public/resume.pdf` (keep the filename).
 
-# 🎥 Animations
+## Author
 
-Framer Motion is used throughout the website to create smooth and engaging animations, including:
-
-* Hero section entrance animation
-* Scroll-based reveal effects
-* Project card hover animations
-* Button hover interactions
-* Fade and slide transitions
-* Smooth page animations
-
----
-
-# 💼 Sections
-
-* Home
-* About
-* Skills
-* Projects
-* Resume
-* Contact
-
----
-
-# 📸 Screenshots
-
-Add screenshots of:
-
-* Home Page
-* About Section
-* Projects Section
-* Contact Form
-
----
-
-# 🚀 Future Enhancements
-
-* Multi-language Support
-* Blog Section
-* Live Chat Integration
-* Project Demo Link
-* Testimonials Section
-
----
-
-# 👨‍💻 Author
-
-**Sanskar Gangwar**
-
-* GitHub: https://github.com/sanskargangwar
-* LinkedIn:linkedin.com/in/sanskar-gangwar-b061192a9/
-
----
-
-# ⭐ Support
-
-If you found this project helpful, please consider giving it a ⭐ on GitHub.
-
-Your support is greatly appreciated!
+**Sanskar Gangwar** — [GitHub](https://github.com/sanskargangwar) · [LinkedIn](https://www.linkedin.com/in/sanskar-gangwar-b061192a9/)

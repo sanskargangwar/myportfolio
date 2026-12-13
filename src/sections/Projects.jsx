@@ -1,129 +1,132 @@
-import React from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
+import { FaGithub, FaExternalLinkAlt } from "react-icons/fa";
+import { projects } from "../data/content";
 
-// Images
-import img1 from "../assets/img1.JPG";
-import img2 from "../assets/img2.JPG";
-import img3 from "../assets/img3.JPG";
-import photo1 from "../assets/photo1.JPG";
-import photo2 from "../assets/photo2.png";
-import photo3 from "../assets/photo3.png";
+function ProjectCard({ project, index }) {
+  const { title, panelLabel, tag, description, stack, live, code, note, image, accent } = project;
 
-const MH3 = motion.h3;
+  return (
+    <motion.article
+      className="group flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/5 shadow-xl"
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.5, delay: 0.08 * (index % 3) }}
+      whileHover={{ y: -6 }}
+    >
+      {/* Screenshot, or a gradient panel when a project has none yet */}
+      <div className="relative aspect-[2/1] overflow-hidden bg-black/40">
+        {image ? (
+          <img
+            src={image}
+            alt={`${title} screenshot`}
+            width={960}
+            height={470}
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+        ) : (
+          <div
+            className={`flex h-full w-full items-center justify-center bg-gradient-to-br ${accent}`}
+            aria-hidden="true"
+          >
+            <span className="px-4 text-center text-2xl font-bold leading-tight text-white/90 drop-shadow sm:text-3xl">
+              {panelLabel ?? title}
+            </span>
+          </div>
+        )}
+      </div>
 
-// 🔹 Detect mobile screen
-const useIsMobile = (query = "(max-width: 639px)") => {
-  const [isMobile, setIsMobile] = React.useState(
-    typeof window !== "undefined" && window.matchMedia(query).matches
+      <div className="flex flex-1 flex-col p-6">
+        <p className="text-xs font-semibold uppercase tracking-wider text-[#1CD8D2]">{tag}</p>
+        <h3 className="mt-1 text-2xl font-bold text-white">{title}</h3>
+        <p className="mt-3 text-sm leading-relaxed text-gray-300">{description}</p>
+
+        <ul className="mt-4 flex flex-wrap gap-2" aria-label={`${title} tech stack`}>
+          {stack.map((s) => (
+            <li
+              key={s}
+              className="rounded-full border border-white/15 bg-black/40 px-3 py-1 text-xs text-gray-200"
+            >
+              {s}
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-auto flex flex-wrap gap-3 pt-6">
+          {!live && !code && note && <p className="text-sm italic text-gray-400">{note}</p>}
+          {live && (
+            <a
+              href={live}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-black transition hover:bg-gray-200"
+            >
+              <FaExternalLinkAlt aria-hidden="true" /> Live Demo
+              <span className="sr-only"> of {title} (opens in a new tab)</span>
+            </a>
+          )}
+          {code && (
+            <a
+              href={code}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/20"
+            >
+              <FaGithub aria-hidden="true" /> GitHub
+              <span className="sr-only"> repository for {title} (opens in a new tab)</span>
+            </a>
+          )}
+        </div>
+      </div>
+    </motion.article>
   );
-
-  React.useEffect(() => {
-    if (typeof window === "undefined") return;
-    const mql = window.matchMedia(query);
-    const handler = (e) => setIsMobile(e.matches);
-    mql.addEventListener("change", handler);
-    setIsMobile(mql.matches);
-    return () => mql.removeEventListener("change", handler);
-  }, [query]);
-
-  return isMobile;
-};
+}
 
 export default function Projects() {
-  const isMobile = useIsMobile();
-
-  // 🔹 Projects data
-  const projects = React.useMemo(
-    () => [
-      {
-        title: "BUY SOME",
-        link: "https://github.com/sanskargangwar/AI-Ecommerce",
-        bgColor: "#0d4d3d",
-        image: isMobile ? photo1 : img1,
-      },
-      {
-        title: "JobX",
-        link: "https://github.com/sanskargangwar/Jobx",
-        bgColor: "#3884d3",
-        image: isMobile ? photo2 : img2,
-      },
-      {
-        title: "CodeBot",
-        link: "https://github.com/sanskargangwar/codebot",
-        bgColor: "#dc9317",
-        image: isMobile ? photo3 : img3,
-      },
-    ],
-    [isMobile]
-  );
-
-  const [activeIndex, setActiveIndex] = React.useState(0);
-
-  // 🔁 AUTO ROTATE EVERY 3 SECONDS
-  React.useEffect(() => {
-    const interval = setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % projects.length);
-    }, 3000);
-
-    return () => clearInterval(interval);
-  }, [projects.length]);
-
-  const activeProject = projects[activeIndex];
-
   return (
     <section
       id="projects"
-      className="relative h-screen flex items-center justify-center text-white transition-colors duration-500"
-      style={{ backgroundColor: activeProject.bgColor }}
+      aria-labelledby="projects-heading"
+      className="relative w-full overflow-hidden bg-[#050507] px-6 py-24 text-white"
     >
-      <div className="w-full h-full flex flex-col items-center justify-center relative">
+      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+        <div className="absolute -top-20 right-0 h-[380px] w-[380px] rounded-full bg-gradient-to-r from-[#302b63] via-[#00bf8f] to-[#1CD8D2] opacity-15 blur-[140px]" />
+      </div>
 
-        {/* Title */}
-        <h2 className="text-3xl font-semibold mb-6">My Work</h2>
+      <div className="relative z-10 mx-auto max-w-6xl">
+        <motion.h2
+          id="projects-heading"
+          className="text-center text-4xl font-bold sm:text-5xl py-2 leading-normal bg-clip-text text-transparent bg-gradient-to-r from-[#1CD8D2] via-[#00bf8f] to-[#302b63]"
+          initial={{ opacity: 0, y: -20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+        >
+          My Work
+        </motion.h2>
+        <p className="mx-auto mt-3 mb-12 max-w-2xl text-center text-gray-300">
+          Professional automation work and personal projects — AI-enabled products and MERN applications.
+          Source code and live demos are linked where available.
+        </p>
 
-        {/* Project Area */}
-        <div className="relative w-full flex-1 flex items-center justify-center">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeProject.title}
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 1.04 }}
-              transition={{ duration: 0.6, ease: "easeOut" }}
-              className="absolute w-[85%] max-w-[1200px]"
-            >
-              {/* Title */}
-              <MH3
-                className="text-center text-[clamp(2rem,6vw,5rem)] font-bangers italic mb-6"
-              >
-                {activeProject.title}
-              </MH3>
-
-              {/* Image */}
-              <div className="relative overflow-hidden rounded-xl shadow-2xl h-[62vh] sm:h-[66vh] bg-black/20">
-                <img
-                  src={activeProject.image}
-                  alt={activeProject.title}
-                  className="w-full h-full object-cover"
-                  loading="lazy"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
-              </div>
-            </motion.div>
-          </AnimatePresence>
+        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+          {projects.map((project, i) => (
+            <ProjectCard key={project.title} project={project} index={i} />
+          ))}
         </div>
 
-        {/* Button */}
-        <div className="absolute bottom-10">
+        <p className="mt-12 text-center">
           <a
-            href={activeProject.link}
+            href="https://github.com/sanskargangwar"
             target="_blank"
             rel="noopener noreferrer"
-            className="px-6 py-3 font-semibold rounded-lg bg-white text-black hover:bg-gray-200 transition"
+            className="inline-flex items-center gap-2 text-[#1CD8D2] underline-offset-4 hover:underline"
           >
-            View Project
+            <FaGithub aria-hidden="true" /> See more on GitHub
           </a>
-        </div>
+        </p>
       </div>
     </section>
   );

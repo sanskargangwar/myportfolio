@@ -1,67 +1,39 @@
 @import "tailwindcss";
 
-
-@keyframes gradientBG {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+/* Brand tokens → usable as e.g. `text-brand-teal`, `from-brand-indigo`, `font-bangers` */
+@theme {
+  --color-brand-teal: #1cd8d2;
+  --color-brand-green: #00bf8f;
+  --color-brand-indigo: #302b63;
+  --font-bangers: "Bangers", cursive;
 }
 
-.animate-gradient {
-  background-size: 300% 300%;
-  animation: gradientBG 10s ease infinite;
+html {
+  scroll-behavior: smooth;
 }
 
-@layer utilities {
-  .animated-gradient {
-    background: linear-gradient(-45deg, #302b63, #00bf8f, #1CD8D2);
-    background-size: 400% 400%;
-    animation: gradientShift 12s ease infinite;
+body {
+  background-color: #000;
+  /* Stops wide decorative blobs from causing sideways scroll without breaking sticky/fixed children. */
+  overflow-x: clip;
+}
+
+/* Visible keyboard focus everywhere (components can still add their own ring) */
+:focus-visible {
+  outline: 2px solid var(--color-brand-teal);
+  outline-offset: 2px;
+}
+
+/* Respect "reduce motion": no smooth scrolling, no looping/pulsing decoration */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
-
-  @keyframes gradientShift {
-    0% {
-      background-position: 0% 50%;
-    }
-    50% {
-      background-position: 100% 50%;
-    }
-    100% {
-      background-position: 0% 50%;
-    }
-  }
-}
-
-/* Delay utilities for staggered animations */
-.delay-200 { transition-delay: 200ms; }
-.delay-300 { transition-delay: 300ms; }
-.delay-400 { transition-delay: 400ms; }
-
-
-@keyframes fadeInUp {
-  0% { opacity: 0; transform: translateY(20px) scale(0.95); }
-  100% { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-.animate-fadeInUp {
-  animation: fadeInUp 0.8s ease forwards;
-  opacity: 0;
-}
-
-@keyframes floating {
-  0% { transform: translateY(0px) rotate(0deg); }
-  50% { transform: translateY(-8px) rotate(0.5deg); }
-  100% { transform: translateY(0px) rotate(0deg); }
-}
-
-.floating-card {
-  animation: floating 4s ease-in-out infinite;
-}
-
-
-
-@media (max-width: 640px) {
-  body > *:not(#contact):not(footer) {
-    overflow-x: clip;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
